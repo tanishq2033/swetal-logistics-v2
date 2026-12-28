@@ -53,13 +53,18 @@ chev_svg='<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor
 paths=['/'+(r[0] or 'home') for r in data['meta']]
 services=[7,8,9,10,11,12,18,19,20]
 company=[1,2,3,4,5,6,14]
-def link(i):return f'<a href="{paths[i]}">{names[i]}</a>'
-def group(title,ids):return f'<details><summary>{title}{chev_svg}</summary><div>'+''.join(map(link,ids))+'</div></details>'
+def link(i,current=None):
+ attr=' aria-current="page"' if current is not None and i==current else ''
+ return f'<a{attr} href="{paths[i]}">{names[i]}</a>'
+def group(title,ids,current=None):
+ cls=' class="is-current"' if current is not None and current in ids else ''
+ return f'<details{cls}><summary>{title}{chev_svg}</summary><div>'+''.join(link(x,current) for x in ids)+'</div></details>'
 logo='<a class="logo" href="/home"><img src="/assets/logo.png" alt="Swetal Logistics"></a>'
-header=f'''<header>{logo}<nav>{link(0)}{group('Company',company)}{group('Services',services)}{link(13)}{link(15)}{link(16)}</nav><a class="btn" href="/contacts">Contact us {arrow_svg}</a><button id="menu" aria-label="Toggle menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button></header>'''
+def make_header(current=None):
+ return f'''<header>{logo}<nav>{link(0,current)}{group('Company',company,current)}{group('Services',services,current)}{link(13,current)}{link(15,current)}{link(16,current)}</nav><a class="btn" href="/contacts">Contact us {arrow_svg}</a><button id="menu" aria-label="Toggle menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button></header>'''
 address='16 Km Stone, NH-53, Bhandara Road, Mahalgaon, Nagpur 441202, Maharashtra'
 contact=f'''<a href="https://www.google.com/maps/search/?api=1&amp;query=Swetal+Logistic+Mahalgaon+Nagpur">{address}</a><a href="tel:+919822202660">+91 98222 02660</a><a href="tel:+919822239884">+91 98222 39884</a><a href="mailto:swetal.logistics@gmail.com">swetal.logistics@gmail.com</a>'''
-footer=f'''<footer><div>{logo}<p>A Mukund Group company delivering warehousing, private rail siding and road transport from Nagpur.</p><a class="ext" href="https://www.linkedin.com/showcase/swetal-logistics/">LinkedIn {arrow_svg}</a><a class="ext" href="https://mukundainfraventures.in/">Real estate {arrow_svg}</a></div><div><b>Company</b>{''.join(map(link,company+[15,16]))}</div><div><b>Services</b>{''.join(map(link,services+[13]))}</div><div><b>Contact</b>{contact}<a class="ext" href="/contacts">Send an enquiry {arrow_svg}</a></div><div class="footer-bottom"><span>© 2026 Swetal Logistics · A Mukund Group Company</span><span>ISO 9001 · ISO 14001 · ISO 45001 Certified</span></div></footer>
+footer=f'''<footer><div>{logo}<p>A Mukund Group company delivering warehousing, private rail siding and road transport from Nagpur.</p><a class="ext" href="https://www.linkedin.com/showcase/swetal-logistics/">LinkedIn {arrow_svg}</a><a class="ext" href="https://mukundainfraventures.in/">Real estate {arrow_svg}</a></div><div><b>Company</b>{''.join(map(link,company+[15,16]))}</div><div><b>Services</b>{''.join(map(link,services+[13]))}</div><div><b>Contact</b>{contact}<a class="ext" href="/contacts">Send an enquiry {arrow_svg}</a></div><div class="footer-bottom"><span>© 2026 Swetal Logistics · A Mukund Group Company</span><span class="iso-corner"><img class="iso-seal" src="/assets/gallery/about-iso.webp" alt="ISO 9001, ISO 14001 and ISO 45001 certified" width="38" height="38" loading="lazy">ISO 9001 · ISO 14001 · ISO 45001 Certified</span></div></footer>
 <button id="chat" aria-label="Enquire on WhatsApp">Chat with us {arrow_svg}</button>
 <dialog id="guide"><button class="close" aria-label="Close">×</button><h2>How can we help?</h2><form id="quick"><label>Service<select name="service">{''.join('<option>'+names[i]+'</option>' for i in services)}</select></label><label>Your requirement<textarea required name="note" placeholder="Cargo, volume and destination"></textarea></label><button class="btn">Continue to WhatsApp {arrow_svg}</button></form></dialog>
 <dialog id="player"><button class="close" aria-label="Close film">×</button><div></div></dialog>'''
@@ -79,7 +84,7 @@ def explore_cards(current):
 def canonical_url(path):
  route='/' if path.strip('/') in ('','home') else '/'+path.strip('/')+'/'
  return site_url+route
-def write(path,title,desc,body,preload=''):
+def write(path,title,desc,body,preload='',current=None):
  font_url='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap'
  fonts=f'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" href="{font_url}" as="style" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link href="{font_url}" rel="stylesheet"></noscript>'
  intro='<div class="brand-intro" aria-hidden="true"><div class="bi-inner"><img src="/assets/mukund-group-logo.png" alt="" decoding="sync" fetchpriority="high"><span class="bi-line"></span></div></div>' if path=='/home' else ''
@@ -105,7 +110,7 @@ def write(path,title,desc,body,preload=''):
  }
  structured_data=f'<script type="application/ld+json">{json.dumps(organization,ensure_ascii=False)}</script>' if path=='/home' else ''
  body_cls='' if path=='/home' else ' class="inner-page"'
- html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Swetal Logistics"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canonical)}"><meta property="og:image" content="{esc(image_url)}"><meta property="og:image:alt" content="Swetal Logistics warehouse in Nagpur"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{esc(image_url)}"><link rel="icon" href="/assets/logo.png">{structured_data}{preload}{fonts}<link rel="stylesheet" href="/site.css?v={css_ver}"><script defer src="/site.js?v={js_ver}"></script></head><body{body_cls} data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{intro}{header}<main>{body}</main>{footer}</body></html>'''
+ html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Swetal Logistics"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canonical)}"><meta property="og:image" content="{esc(image_url)}"><meta property="og:image:alt" content="Swetal Logistics warehouse in Nagpur"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{esc(image_url)}"><link rel="icon" href="/assets/logo.png">{structured_data}{preload}{fonts}<link rel="stylesheet" href="/site.css?v={css_ver}"><script defer src="/site.js?v={js_ver}"></script></head><body{body_cls} data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{intro}{make_header(current)}<main>{body}</main>{footer}</body></html>'''
  if base_path:
   html=re.sub(r'((?:href|src|poster)=")/',lambda match:match.group(1)+base_path+'/',html)
  file=out/path.strip('/')/'index.html'
@@ -122,7 +127,7 @@ def spine_page(kpis,content,has_videos=False,has_gallery=False):
  if has_videos:nav_items.append('<a href="#videos">Videos</a>')
  if has_gallery:nav_items.append('<a href="#gallery">Gallery</a>')
  nav_items.append(f'<a class="sp-cta" href="/contacts">Enquire {arrow_svg}</a>')
- return f'<div class="page-spine"><aside class="spine-rail"><div class="sp-kpis">{kpi_html}</div><nav class="sp-nav" aria-label="Section links">{"".join(nav_items)}</nav></aside><div class="spine-main" id="overview">{content}</div></div>'
+ return f'<div class="page-spine spec-top"><div class="spine-rail"><div class="sp-kpis">{kpi_html}</div><nav class="sp-nav" aria-label="Section links">{"".join(nav_items)}</nav></div><div class="spine-main" id="overview">{content}</div></div>'
 def rows(items):
  return '<div class="ed-list">'+''.join(f'<div class="ed-row"><span class="ed-idx">{idx:02d}</span><h3>{esc(k)}</h3><p>{esc(v)}</p></div>' for idx,(k,v) in enumerate(items,1))+'</div>'
 details={
@@ -222,7 +227,7 @@ films={
  10:[('Kanhan-railway','Kanhan private railway siding'),('bytrain-update','Rail rake unloading update'),('railway-update','Private railway operations')],
 }
 galleries={
- 1:[('about-iso','ISO 9001, 14001 & 45001 certifications'),('wh-6','Swetal Logistics park exterior'),('infra-fert','Industrial warehousing bay')],
+ 1:[('wh-6','Swetal Logistics park exterior'),('infra-fert','Industrial warehousing bay'),('wh-3','Logistics park yard & dispatch lane')],
  2:[('founder-award','Tata Steel recognition for the Nagpur yard'),('founder-ngo','Mukund Group community & NGO work')],
  3:[('award-1','Award recognition ceremony'),('award-2','Industry & vendor service award'),('award-3','Excellence recognition')],
  7:[('wh-1','Open warehousing yard'),('wh-2','Heavy cargo storage yard'),('wh-3','Covered warehouse racking'),('wh-4','Warehouse loading zone'),('wh-5','Pallet & industrial storage'),('wh-6','Park exterior on NH-53')],
@@ -247,8 +252,9 @@ def render_videos(i):
  items=films.get(i,[])
  if not items:return ''
  base_media=media_base_url or '/assets'
+ play_svg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z" fill="currentColor"/></svg>'
  cls='cinema-grid feat-lead' if len(items)==3 else ('cinema-grid solo' if len(items)==1 else 'cinema-grid')
- cards_v=''.join(f'<figure class="cin-card"><video controls preload="none" playsinline poster="/assets/posters/{slug}.webp" src="{base_media}/{slug}.mp4"></video><figcaption><span>{idx:02d}</span>{esc(cap)}</figcaption></figure>' for idx,(slug,cap) in enumerate(items,1))
+ cards_v=''.join(f'<figure class="cin-card"><div class="cin-frame"><video preload="none" playsinline poster="/assets/posters/{slug}.webp" src="{base_media}/{slug}.mp4"></video><button type="button" class="cin-play" aria-label="Play {esc(cap)}">{play_svg}</button></div><figcaption><span>{idx:02d}</span>{esc(cap)}</figcaption></figure>' for idx,(slug,cap) in enumerate(items,1))
  return f'<section class="cinema-band" id="videos"><div class="mono-head light"><small>Operations in action</small><h2>Facility footage</h2></div><div class="{cls}">{cards_v}</div></section>'
 partners=[
  ('tata','Tata'),
@@ -280,13 +286,201 @@ def render_reviews(items,inline=False,more_link=False):
  )
  more=f'<div class="stack-more"><a class="btn-ghost" href="/experience#reviews">Read all {len(data["testimonials"])} reviews {arrow_svg}</a></div>' if more_link else ''
  return f'<section class="reviews stack-section" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Notes from Tata Steel, Jindal Steel &amp; Power and Indian Railways leaders who visited our Nagpur park.</p></div><div class="stack-wrap">{cards_html}</div>{more}</section>'
+fleet_services=[
+ (7,'STORAGE','1.5M SQ FT','Open yards & racked covered sheds on Bhandara Road.'),
+ (8,'FREIGHT','710+ FLEET','300+ owned & 410 attached GPS-tracked vehicles.'),
+ (9,'HANDLING','5–45 TONNES','EOT cranes, forklifts, reach trucks & stacker cranes.'),
+ (10,'RAIL','MAIN LINE','Direct Indian Railways link for rake loading & unloading.'),
+ (11,'COLD CHAIN','5,200 TONNES','6 chambers at 0°C–12°C for grains, spices & dry fruits.'),
+ (12,'END-TO-END','WMS + GPS','Inbound transport, warehousing, procurement & analytics.'),
+ (18,'CONTRACT','60K+ SKUs','3PL consolidation & dispatch across central India.'),
+ (19,'STEEL','5K+ RAKES','Dedicated stockyard serving Tata Steel, SAIL & JSW.'),
+ (20,'C&F / CFA','VIDARBHA','Stock holding & distributor dispatch across central India.'),
+]
+fleet_json=json.dumps([
+ {'idx':f'{k+1:02d}','name':names[i],'tag':tag,'stat':stat,'blurb':blurb,'href':paths[i],'img':f'/assets/{images[i]}.webp'}
+ for k,(i,tag,stat,blurb) in enumerate(fleet_services)
+],ensure_ascii=False)
+def make_truck_rig(is_reflection=False):
+ logo_alt='' if is_reflection else 'Swetal Logistics'
+ aria=' aria-hidden="true"' if is_reflection else ''
+ cls='truck-rig truck-reflect' if is_reflection else 'truck-rig'
+ gid='r' if is_reflection else 'm'
+ straps=''.join('<i></i>' for _ in range(11))
+ coil_imgs=''.join(
+  f'<img class="t-coil{" active" if k==0 else ""}" data-s="{k}" src="/assets/{images[i]}.webp" alt="{"" if is_reflection else esc(names[i])}" loading="{"eager" if (k==0 and not is_reflection) else "lazy"}">'
+  for k,(i,_,_,_) in enumerate(fleet_services)
+ )
+ first=fleet_services[0]
+ first_name=names[first[0]]
+ return f'''<div class="{cls}"{aria}>
+  <svg class="truck-chassis" viewBox="0 0 1000 360" fill="none" aria-hidden="true">
+   <defs>
+    <linearGradient id="cabRed-{gid}" x1="0" y1="0" x2="1" y2="1">
+     <stop offset="0%" stop-color="#e5393f"/>
+     <stop offset="38%" stop-color="#c9262d"/>
+     <stop offset="78%" stop-color="#9e1920"/>
+     <stop offset="100%" stop-color="#690e13"/>
+    </linearGradient>
+    <linearGradient id="cabGloss-{gid}" x1="0" y1="0" x2="0" y2="1">
+     <stop offset="0%" stop-color="#ffffff" stop-opacity=".42"/>
+     <stop offset="30%" stop-color="#ffffff" stop-opacity=".06"/>
+     <stop offset="100%" stop-color="#000000" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="fairing-{gid}" x1="0" y1="0" x2="1" y2="0.8">
+     <stop offset="0%" stop-color="#a81b22"/>
+     <stop offset="45%" stop-color="#e0353b"/>
+     <stop offset="100%" stop-color="#8c151b"/>
+    </linearGradient>
+    <linearGradient id="alum-{gid}" x1="0" y1="0" x2="0" y2="1">
+     <stop offset="0%" stop-color="#f1f5f9"/>
+     <stop offset="35%" stop-color="#cbd5e1"/>
+     <stop offset="68%" stop-color="#64748b"/>
+     <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="glass-{gid}" x1="0" y1="0" x2="1" y2="1">
+     <stop offset="0%" stop-color="#283d63"/>
+     <stop offset="45%" stop-color="#0c1526"/>
+     <stop offset="100%" stop-color="#060a14"/>
+    </linearGradient>
+    <radialGradient id="rim-{gid}" cx="45%" cy="38%" r="60%">
+     <stop offset="0%" stop-color="#f8fafc"/>
+     <stop offset="52%" stop-color="#cbd5e1"/>
+     <stop offset="82%" stop-color="#64748b"/>
+     <stop offset="100%" stop-color="#334155"/>
+    </radialGradient>
+    <radialGradient id="tire-{gid}" cx="50%" cy="50%" r="50%">
+     <stop offset="55%" stop-color="#1e2430"/>
+     <stop offset="84%" stop-color="#11151d"/>
+     <stop offset="100%" stop-color="#06090f"/>
+    </radialGradient>
+    <linearGradient id="chassis-{gid}" x1="0" y1="0" x2="0" y2="1">
+     <stop offset="0%" stop-color="#2a3448"/>
+     <stop offset="100%" stop-color="#090e18"/>
+    </linearGradient>
+   </defs>
+   <ellipse cx="505" cy="333" rx="442" ry="11" fill="#000" opacity=".72"/>
+   <rect x="92" y="246" width="800" height="44" rx="3" fill="url(#chassis-{gid})"/>
+   <rect x="334" y="256" width="118" height="36" rx="3" fill="#121a2a" stroke="#2c3a54" stroke-width="1.2"/>
+   <rect x="466" y="258" width="84" height="34" rx="3" fill="#1c273b" stroke="#364663" stroke-width="1.2"/>
+   <rect x="564" y="256" width="108" height="36" rx="3" fill="#101828" stroke="#2b3850" stroke-width="1.2"/>
+   <rect x="296" y="268" width="444" height="8" rx="1.5" fill="url(#alum-{gid})"/>
+   <rect x="296" y="290" width="444" height="8" rx="1.5" fill="url(#alum-{gid})"/>
+   <rect x="328" y="250" width="6" height="48" fill="#94a3b8"/>
+   <rect x="476" y="250" width="6" height="48" fill="#94a3b8"/>
+   <rect x="614" y="250" width="6" height="48" fill="#94a3b8"/>
+   <rect x="720" y="250" width="6" height="48" fill="#94a3b8"/>
+   <path d="M74 246 H120 V294 H88 L74 276 Z" fill="#182132" stroke="#334155" stroke-width="1"/>
+   <rect x="75" y="252" width="10" height="22" rx="1.5" fill="#dc3036"/>
+   <rect x="180" y="268" width="7" height="58" fill="#0d121d"/>
+   <rect x="72" y="42" width="648" height="214" rx="4" fill="#0b1324"/>
+   <rect x="72" y="42" width="648" height="8" rx="2" fill="url(#alum-{gid})"/>
+   <rect x="72" y="46" width="9" height="208" fill="url(#alum-{gid})"/>
+   <rect x="711" y="46" width="9" height="208" fill="url(#alum-{gid})"/>
+   <rect x="72" y="247" width="648" height="10" rx="1.5" fill="url(#alum-{gid})"/>
+   <rect x="720" y="96" width="14" height="162" fill="#050912"/>
+   <path d="M736 106 L736 62 C736 53 744 48 756 49 L818 56 C848 60 870 72 882 96 L888 106 Z" fill="url(#fairing-{gid})"/>
+   <path d="M742 57 C780 54 842 60 876 86" stroke="#ffffff" stroke-opacity=".42" stroke-width="2" fill="none"/>
+   <path d="M732 104 H862 C882 104 892 110 899 124 L914 176 L917 204 L917 272 C917 284 910 291 898 292 H860 L854 252 H758 L748 286 H732 Z" fill="url(#cabRed-{gid})"/>
+   <path d="M732 104 H862 C882 104 892 110 899 124 L914 176 L917 204 L917 272 C917 284 910 291 898 292 H860 L854 252 H758 L748 286 H732 Z" fill="url(#cabGloss-{gid})"/>
+   <path d="M736 108 H860 C876 108 886 113 892 124" stroke="#ffffff" stroke-opacity=".48" stroke-width="2.2" fill="none"/>
+   <path d="M778 106 V246 H850" stroke="#4d0b10" stroke-width="1.5" stroke-opacity=".55" fill="none"/>
+   <rect x="786" y="202" width="18" height="6" rx="2" fill="#182132"/>
+   <path d="M786 122 H872 C880 122 886 126 889 135 L898 172 C900 179 895 184 888 184 H788 C784 184 782 181 782 177 V126 C782 123 784 122 786 122 Z" fill="#090e18"/>
+   <path d="M790 126 H870 C877 126 882 129 885 137 L893 170 C894 175 891 179 885 179 H792 C789 179 787 177 787 174 V129 C787 127 788 126 790 126 Z" fill="url(#glass-{gid})"/>
+   <path d="M812 126 L844 126 L816 179 H794 Z" fill="#ffffff" opacity=".12"/>
+   <path d="M895 122 L911 172 L914 181 H904 L891 134 Z" fill="#0b1322"/>
+   <path d="M884 134 H906 V176 H898 V142 H884 Z" fill="#131a26"/>
+   <rect x="901" y="138" width="9" height="36" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+   <path d="M894 218 H917 V282 C917 288 912 292 904 292 H872 L870 250 L894 236 Z" fill="#151b26"/>
+   <rect x="902" y="226" width="14" height="4" rx="1" fill="#334155"/>
+   <rect x="902" y="236" width="14" height="4" rx="1" fill="#334155"/>
+   <rect x="902" y="246" width="14" height="4" rx="1" fill="#334155"/>
+   <path d="M888 262 H916 V270 H886 Z" fill="#f8fafc" opacity=".92"/>
+   <rect x="875" y="263" width="8" height="6" rx="1" fill="#f59e0b"/>
+   <rect x="752" y="216" width="12" height="5" rx="1.5" fill="#f59e0b"/>
+   <rect x="748" y="262" width="16" height="6" rx="1" fill="#0d131f"/>
+   <rect x="748" y="275" width="16" height="6" rx="1" fill="#0d131f"/>
+   <path d="M188 292 A52 52 0 0 1 292 292" stroke="#080d18" stroke-width="12" fill="none"/>
+   <path d="M192 288 A48 48 0 0 1 288 288" stroke="#334155" stroke-width="2" fill="none"/>
+   <path d="M754 292 A52 52 0 0 1 858 292" stroke="#080d18" stroke-width="12" fill="none"/>
+   <path d="M758 288 A48 48 0 0 1 854 288" stroke="#475569" stroke-width="2" fill="none"/>
+   <g transform="translate(240 288)">
+    <g class="wheel-spin">
+     <circle r="44" fill="url(#tire-{gid})"/>
+     <circle r="33" fill="none" stroke="#283140" stroke-width="1.5"/>
+     <path d="M-38 -20 L-32 -16 M38 20 L32 16 M-38 20 L-32 16 M38 -20 L32 -16 M0 -41 V-35 M0 41 V35 M-41 0 H-35 M41 0 H35" stroke="#2d3748" stroke-width="2" stroke-linecap="round"/>
+     <circle r="24" fill="url(#rim-{gid})"/>
+     <circle r="17" fill="#475569"/>
+     <circle r="15" fill="url(#rim-{gid})"/>
+     <circle r="6" fill="#1e293b"/>
+     <g fill="#1e293b"><circle cx="0" cy="-11" r="1.9"/><circle cx="7.8" cy="-7.8" r="1.9"/><circle cx="11" cy="0" r="1.9"/><circle cx="7.8" cy="7.8" r="1.9"/><circle cx="0" cy="11" r="1.9"/><circle cx="-7.8" cy="7.8" r="1.9"/><circle cx="-11" cy="0" r="1.9"/><circle cx="-7.8" cy="-7.8" r="1.9"/></g>
+    </g>
+   </g>
+   <g transform="translate(806 288)">
+    <g class="wheel-spin">
+     <circle r="44" fill="url(#tire-{gid})"/>
+     <circle r="33" fill="none" stroke="#283140" stroke-width="1.5"/>
+     <path d="M-38 -20 L-32 -16 M38 20 L32 16 M-38 20 L-32 16 M38 -20 L32 -16 M0 -41 V-35 M0 41 V35 M-41 0 H-35 M41 0 H35" stroke="#2d3748" stroke-width="2" stroke-linecap="round"/>
+     <circle r="24" fill="url(#rim-{gid})"/>
+     <circle r="17" fill="#475569"/>
+     <circle r="15" fill="url(#rim-{gid})"/>
+     <circle r="6.5" fill="#1e293b"/>
+     <g fill="#1e293b"><circle cx="0" cy="-11" r="1.9"/><circle cx="7.8" cy="-7.8" r="1.9"/><circle cx="11" cy="0" r="1.9"/><circle cx="7.8" cy="7.8" r="1.9"/><circle cx="0" cy="11" r="1.9"/><circle cx="-7.8" cy="7.8" r="1.9"/><circle cx="-11" cy="0" r="1.9"/><circle cx="-7.8" cy="-7.8" r="1.9"/></g>
+    </g>
+   </g>
+  </svg>
+  <div class="truck-lights" aria-hidden="true"><span class="head-beam"></span><span class="tail-glow"></span></div>
+  <div class="trailer-art">
+   <div class="t-coil-win">{coil_imgs}</div>
+   <div class="t-left">
+    <div class="t-logo"><img src="/assets/logo.png" alt="{logo_alt}" loading="lazy"></div>
+    <div class="t-copy">
+     <span class="js-ftag">01 / 09 · {esc(first[1])}</span>
+     <strong class="js-ftitle">{esc(first_name)}</strong>
+    </div>
+   </div>
+   <div class="t-right">
+    <div class="t-meta js-fblurb">{esc(first[3])}</div>
+    <div class="t-stamp"><b class="js-fstat">{esc(first[2])}</b><span>NH-53 · NAGPUR</span></div>
+   </div>
+   <div class="t-straps">{straps}</div>
+  </div>
+ </div>'''
+fleet_dots=''.join(
+ f'<button type="button" data-fleet-jump="{k}" class="{"active" if k==0 else ""}" aria-label="{esc(names[i])}">{k+1:02d}</button>'
+ for k,(i,_,_,_) in enumerate(fleet_services)
+)
+fleet_showcase=f'''<div class="fleet-runway" data-fleet-services='{esc(fleet_json)}'>
+<section class="fleet-stage" aria-label="Swetal Logistics services showcase">
+ <div class="fs-streaks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="fs-top">
+  <div><small>Park</small><strong>NH-53 · NAGPUR</strong></div>
+  <div class="fs-mid"><small>Service</small><strong id="fleet-phase">01 / 09 · WAREHOUSING</strong></div>
+  <div class="fs-end"><small>Fleet</small><strong>710+ VEHICLES</strong></div>
+ </div>
+ <div class="truck-wrap">
+  <a class="truck-link" id="fleet-link" href="{paths[fleet_services[0][0]]}" aria-label="View service details">
+   {make_truck_rig(False)}
+  </a>
+  <div class="road-strip" aria-hidden="true"><i></i></div>
+  <div class="truck-floor">{make_truck_rig(True)}</div>
+ </div>
+ <div class="fs-bot">
+  <div class="fs-dots" role="tablist" aria-label="Select service on truck poster">{fleet_dots}</div>
+  <p id="fleet-desc">{esc(fleet_services[0][3])}</p>
+  <a class="fs-open" id="fleet-cta" href="{paths[fleet_services[0][0]]}">View service {arrow_svg}</a>
+ </div>
+ <div class="fs-prog" aria-hidden="true"><span></span></div>
+</section>
+</div>'''
 reviews_home=render_reviews(data['testimonials'][:6],more_link=True)
 reviews_all=render_reviews(data['testimonials'],inline=True)
 for i,(slug,title,desc) in enumerate(data['meta']):
  jumps_list=['<a href="#overview">Overview</a>']
  if i in films:jumps_list.append('<a href="#videos">Videos</a>')
  if i in galleries:jumps_list.append('<a href="#gallery">Gallery</a>')
- body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics',desc if i!=17 else 'Reach our Nagpur operations desk for warehousing, rail siding and fleet dispatch.', ''.join(jumps_list) if i not in (0,2,15,16,17) else '')
+ body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics',desc if i!=17 else 'Reach our Nagpur operations desk for warehousing, rail siding and fleet dispatch.', '')
  section=''
  if i==0:
   body=f'''<section class="hero home" aria-label="Swetal Logistics highlights">
@@ -308,7 +502,8 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   </div>
  </section>
   <div class="facts"><div><strong>1.5M sq ft</strong><small>Warehousing park</small></div><div><strong>30+ years</strong><small>Operating since 1994</small></div><div><strong>5,000+</strong><small>Steel rakes handled</small></div><div><strong>700+</strong><small>Owned &amp; attached fleet</small></div></div>
-  <section class="founder"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904" loading="lazy"></div><div><small>Our founder · Mukund Group</small><h2>Late Shri Mukund Bhai Ved</h2><p>The founder of Mukund Group built a family enterprise in Nagpur rooted in iron and steel trading, reliability and community service. Today the next generation carries that legacy forward across warehousing, private rail handling and road transport.</p><a class="btn" href="/founder">Read his story {arrow_svg}</a></div></section>'''
+  <section class="founder"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904" loading="lazy"></div><div><small>Our founder · Mukund Group</small><h2>Late Shri Mukund Bhai Ved</h2><p>The founder of Mukund Group built a family enterprise in Nagpur rooted in iron and steel trading, reliability and community service. Today the next generation carries that legacy forward across warehousing, private rail handling and road transport.</p><a class="btn" href="/founder">Read his story {arrow_svg}</a></div></section>
+  {fleet_showcase}'''
   section='<div class="svc-split"><aside class="svc-aside"><small>Our capabilities</small><h2>Logistics services</h2><p>Storage, private rail siding and fleet dispatch run from one integrated park on Bhandara Road, Nagpur.</p><a class="btn" href="/contacts">Plan a shipment '+arrow_svg+'</a></aside>'+cards(services,indexed=True)+'</div><div class="sec-head sub"><div><small>Inside Swetal</small><h2>Group &amp; location</h2></div></div>'+cards([1,13,5])
  elif i==2:
   body=hero(names[i],'infrastructure','Mukund Group',desc,'<a href="#story">Story</a><a href="#wisdom">Wisdom</a><a href="#timeline">1970–Today</a>')
@@ -367,13 +562,121 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   </div>
   <div class="sec-head sub"><div><h2>Explore more</h2></div></div>{explore_cards(i)}'''
  elif i==15:
-  section+='<div class="grid">'
+  blog_images=['road-4','road-5','cold','solar-panel-1','road','railwaysiding']
+  blog_topics=['Automation','Warehousing','Cold Chain','Sustainability','Fleet','Technology']
+  blog_months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+  def fmt_date(raw):
+   try:
+    yr,mo,dy=raw.split('-')
+    return f'{int(dy)} {blog_months[int(mo)-1]} {yr}'
+   except Exception:return raw
+  def clean_txt(s):
+   return s.replace('\\u2019','’').replace('\\u2018','‘').replace('\\u201c','“').replace('\\u201d','”').replace('\n',' ')
+  posts_parsed=[]
   for j,(num,t,d,c,img,date) in enumerate(data['posts']):
-   image=['road-4','road-5','cold','solar-panel-1','road','railwaysiding'][j]
-   path='/blog/'+num
-   section+=f'<a class="card" href="{path}"><div class="card-img"><img loading="lazy" src="/assets/{image}.webp" alt="{esc(t)}"></div><div class="card-body"><div class="card-meta"><span>{date}</span><em>INSIGHT</em></div><h3>{esc(t)} {arrow_svg}</h3></div></a>'
-   write(path,t,d,hero(t,image,'Insights')+f'<section><small>{date}</small><p class="lead">{esc(c)}</p><a class="btn" href="/blogs">← All insights</a></section>')
-  section+='</div>'
+   posts_parsed.append({
+    'idx':j+1,'num':num,'title':clean_txt(t),'desc':clean_txt(d),'body':clean_txt(c),
+    'img':blog_images[j],'topic':blog_topics[j],'date':fmt_date(date),'raw_date':date,'path':'/blog/'+num
+   })
+  filter_btns='<button type="button" class="j-pill active" data-topic="all" aria-pressed="true">All</button>'+''.join(
+   f'<button type="button" class="j-pill" data-topic="{esc(tp)}" aria-pressed="false">{esc(tp)}</button>' for tp in blog_topics
+  )
+  body=f'''<section class="journal-hero" aria-label="Insights">
+  <img class="jh-bg" src="/assets/road-4.webp" alt="" decoding="sync" fetchpriority="high">
+  <div class="jh-inner">
+   <div class="jh-crumb"><a href="/home">Home</a><span>/</span><em>Insights</em></div>
+   <div class="jh-main">
+    <div>
+     <h1>Insights</h1>
+     <p>Articles from Swetal Logistics on warehousing, cold chain, fleet management and automation.</p>
+    </div>
+    <div class="jh-stat"><strong>{len(posts_parsed):02d}</strong><span>Field notes &amp; updates from Nagpur</span></div>
+   </div>
+   <div class="jh-bar">
+    <div class="j-filters" role="group" aria-label="Filter articles by topic">{filter_btns}</div>
+   </div>
+  </div>
+ </section>'''
+  lead=posts_parsed[0]
+  lead_html=f'''<a class="j-lead" href="{lead['path']}" data-topic="{esc(lead['topic'])}">
+   <div class="j-lead-img"><img src="/assets/{lead['img']}.webp" alt="{esc(lead['title'])}" decoding="sync"></div>
+   <div class="j-lead-body">
+    <div class="j-meta"><span class="j-tag">Featured · {esc(lead['topic'])}</span><time datetime="{lead['raw_date']}">{lead['date']}</time></div>
+    <h2>{esc(lead['title'])}</h2>
+    <p class="j-excerpt">{esc(lead['desc'])}</p>
+    <p class="j-preview">{esc(lead['body'])}</p>
+    <span class="j-read">Read article {arrow_svg}</span>
+   </div>
+  </a>'''
+  rest_html=''
+  for k,p in enumerate(posts_parsed[1:]):
+   wide_cls=' j-wide' if k>=3 else ''
+   rest_html+=f'''<a class="j-card{wide_cls}" href="{p['path']}" data-topic="{esc(p['topic'])}">
+    <div class="j-card-img"><img loading="lazy" src="/assets/{p['img']}.webp" alt="{esc(p['title'])}"></div>
+    <div class="j-card-body">
+     <div class="j-meta"><span class="j-tag">{esc(p['topic'])}</span><time datetime="{p['raw_date']}">{p['date']}</time></div>
+     <h3>{esc(p['title'])}</h3>
+     <p>{esc(p['desc'])}</p>
+     <span class="j-read">Read article {arrow_svg}</span>
+    </div>
+   </a>'''
+  all_cards_html=''
+  for p in posts_parsed:
+   all_cards_html+=f'''<a class="j-card" href="{p['path']}" data-topic="{esc(p['topic'])}" hidden>
+    <div class="j-card-img"><img loading="lazy" src="/assets/{p['img']}.webp" alt="{esc(p['title'])}"></div>
+    <div class="j-card-body">
+     <div class="j-meta"><span class="j-tag">{esc(p['topic'])}</span><time datetime="{p['raw_date']}">{p['date']}</time></div>
+     <h3>{esc(p['title'])}</h3>
+     <p>{esc(p['desc'])}</p>
+     <span class="j-read">Read article {arrow_svg}</span>
+    </div>
+   </a>'''
+  section=f'''{lead_html}
+  <div class="sec-head j-head"><div><small>Dispatches</small><h2>Latest articles</h2></div><span class="j-count" id="j-count">6 articles</span></div>
+  <div class="j-grid" id="j-grid">{rest_html}</div>
+  <div class="j-filtered" id="j-filtered" hidden>{all_cards_html}</div>'''
+  for j,p in enumerate(posts_parsed):
+   related=[posts_parsed[(j+1)%len(posts_parsed)],posts_parsed[(j+2)%len(posts_parsed)],posts_parsed[(j+3)%len(posts_parsed)]]
+   rel_html=''.join(
+    f'<a class="j-card" href="{r["path"]}"><div class="j-card-img"><img loading="lazy" src="/assets/{r["img"]}.webp" alt="{esc(r["title"])}"></div><div class="j-card-body"><div class="j-meta"><span class="j-tag">{esc(r["topic"])}</span><time datetime="{r["raw_date"]}">{r["date"]}</time></div><h3>{esc(r["title"])}</h3><p>{esc(r["desc"])}</p><span class="j-read">Read article {arrow_svg}</span></div></a>'
+    for r in related
+   )
+   art_body=f'''<section class="article-hero">
+    <div class="ah-inner">
+     <div class="jh-crumb"><a href="/home">Home</a><span>/</span><a href="/blogs">Insights</a><span>/</span><em>{esc(p['topic'])}</em></div>
+     <div class="ah-meta"><span class="j-tag">{esc(p['topic'])}</span><time datetime="{p['raw_date']}">{p['date']}</time></div>
+     <h1>{esc(p['title'])}</h1>
+     <p class="ah-deck">{esc(p['desc'])}</p>
+    </div>
+   </section>
+   <div class="ah-media-wrap"><figure class="ah-media"><img src="/assets/{p['img']}.webp" alt="{esc(p['title'])}" fetchpriority="high" decoding="sync"></figure></div>
+   <section class="article-body">
+    <div class="page-spine">
+     <aside class="spine-rail">
+      <div class="sp-kpis compact">
+       <div class="sp-kpi"><strong>{p['date']}</strong><span>Published</span></div>
+       <div class="sp-kpi"><strong>{esc(p['topic'])}</strong><span>Topic</span></div>
+      </div>
+      <nav class="sp-nav" aria-label="Article links">
+       <a href="/blogs">← All insights</a>
+       <a class="sp-cta" href="/contacts">Enquire {arrow_svg}</a>
+      </nav>
+     </aside>
+     <div class="spine-main">
+      <article class="prose-open art-prose">
+       <p class="art-lead">{esc(p['body'])}</p>
+       <div class="dark-strip">
+        <small>Swetal Logistics · Nagpur</small>
+        <p class="art-strip-note">Operating 1.5M sq ft of open and covered warehousing, a 710+ owned and attached fleet, and direct private railway siding access on NH-53, Bhandara Road.</p>
+        <a class="btn" href="/contacts">Discuss your requirement {arrow_svg}</a>
+       </div>
+      </article>
+     </div>
+    </div>
+    <div class="sec-head sub"><div><small>Keep reading</small><h2>More insights</h2></div></div>
+    <div class="j-grid j-rel">{rel_html}</div>
+   </section>'''
+   write(p['path'],p['title'],p['desc'],art_body,current=15)
  elif i==16:
   for t,l,r,d in data['jobs']:
    section+=f'<article><h3>{esc(t)}</h3><p>{l} · {r}</p><p>{esc(d)}</p><a class="ext-link" href="mailto:swetal.logistics@gmail.com?subject={quote("Application for "+t)}">Apply by email {arrow_svg}</a></article>'
@@ -384,19 +687,19 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   spine_kpis={
    1:[('1994','Operating since'),('3','Group companies'),('ISO','9001 · 14001 · 45001'),('NH-53','Mahalgaon, Nagpur')],
    3:[('2024','CII SCALE Award'),('2017–18','Tata Steel Best Vendor'),('2016','Nagpur yard honour'),('ISO','9001 · 14001 · 45001')],
-   4:[('35L MT','SAIL & Tata Steel'),('1L TEUs','CONCOR handled'),('5,000+','Steel rakes'),('₹800 Cr','Auto spares since 2006')],
+   4:[('35 lakh','Tonnes · SAIL & Tata Steel'),('1 lakh TEUs','CONCOR handled'),('5,000+','Steel rakes'),('₹800 Cr','Auto spares since 2006')],
    5:[('NH-44','North–South axis'),('NH-53','East–West axis'),('24–30 hrs','To India’s metros'),('Zero Mile','Central India hub')],
    6:[('30+ yrs','Leadership experience'),('Nagpur','Headquarters'),('24/7','Yard & dispatch ops')],
    7:[('1.5M sq ft','Total warehousing'),('1M sq ft','Covered sheds'),('2M sq ft','Open bulk yards'),('6','Electronic weighbridges')],
-   8:[('710+','Owned & attached fleet'),('3.5M+ MT','Vidarbha since 2015'),('10.2M MT','National since 2015'),('12,600+','Rakes in 20 years'),('1994','Trusted since')],
-   9:[('5–45 T','EOT overhead cranes'),('3–5 T','Forklift capacity'),('400-bin','Automated stacker'),('15','BT lifts in fleet'),('6','Weighbridges')],
+   8:[('710+','Owned & attached fleet'),('3.5M+','Tonnes · Vidarbha since 2015'),('10.2M','Tonnes · National since 2015'),('12,600+','Rakes in 20 years'),('1994','Trusted since')],
+   9:[('5–45','Tonnes · EOT overhead cranes'),('3–5','Tonnes · Forklift capacity'),('400-bin','Automated stacker'),('15','BT lifts in fleet'),('6','Weighbridges')],
    10:[('Direct','Indian Railways link'),('Main Line','Bombay–Howrah'),('Zero','Third-party delays'),('NH-53','Direct to yard')],
-   11:[('5,200 MT','Cold storage capacity'),('6','Advanced chambers'),('0°C–12°C','Temp control'),('50,000 sq ft','Dry warehouse annex'),('24/7','CCTV & fire safety')],
+   11:[('5,200','Tonnes cold storage'),('6','Advanced chambers'),('0°C–12°C','Temp control'),('50,000 sq ft','Dry warehouse annex'),('24/7','CCTV & fire safety')],
    12:[('4','Core pillars'),('GPS','Tracked dispatch'),('3PL','Integrated Nagpur hub'),('ISO','Certified systems')],
    13:[('1.5M sq ft','Covered & open park'),('8,000 sq ft','Admin office'),('600 KW','Solar power plant'),('323 KW','HT line + 2×250 KVA DG')],
    14:[('600 KW','On-site solar plant'),('Rail Shift','Lower road emissions'),('LED / EV','Green logistics drive'),('ESG','Plantation & safety')],
    18:[('1.5M sq ft','3PL warehouse space'),('60,000+','SKUs managed'),('400-bin','Stacker crane'),('24–30 hrs','Metro reach'),('ISO','9001 · 14001 · 45001')],
-   19:[('5,000+','Steel rakes handled'),('35 lakh','Tonnes SAIL & Tata'),('77 lakh','Tonnes C&F handled'),('5–45 T','EOT cranes'),('6','Weighbridges')],
+   19:[('5,000+','Steel rakes handled'),('35 lakh','Tonnes SAIL & Tata'),('77 lakh','Tonnes C&F handled'),('5–45','Tonnes · EOT cranes'),('6','Weighbridges')],
    20:[('Vidarbha','Core distribution zone'),('Central India','Next-day reach'),('C&F / CFA','Full stock handling'),('ISO','Quality processes')],
   }
   custom_pages={
@@ -425,8 +728,8 @@ for i,(slug,title,desc) in enumerate(data['meta']):
     <div>
      <h4>Proven track record</h4>
      <ul class="hair-list">
-      <li><strong>3.5+ million MT</strong> transported locally in Vidarbha since 2015.</li>
-      <li><strong>10.2 million MT</strong> transported nationally since 2015.</li>
+      <li><strong>3.5+ million tonnes</strong> transported locally in Vidarbha since 2015.</li>
+      <li><strong>10.2 million tonnes</strong> transported nationally since 2015.</li>
       <li><strong>12,600+ railway rakes</strong> handled over the past 20 years.</li>
       <li>Trusted by major corporations <strong>since 1994</strong>, known across Nagpur for reliability and innovation.</li>
      </ul>
@@ -436,8 +739,8 @@ for i,(slug,title,desc) in enumerate(data['meta']):
    9:f'''
    <div class="mono-head first"><small>Equipment catalog</small><h2>Machinery built for heavy tonnage &amp; high bays</h2></div>
    <div class="mag-list">
-    <article class="mag-row"><figure><img loading="lazy" src="/assets/gallery/mat-1.webp" alt="Overhead EOT crane inside Swetal warehouse"></figure><div class="mag-copy"><strong>5–45 T</strong><h3>EOT Cranes</h3><p>High-capacity EOT cranes for efficient overhead lifting. Ideal for handling heavy containers and industrial goods across expansive warehouse spans.</p></div></article>
-    <article class="mag-row rev"><figure><img loading="lazy" src="/assets/gallery/mat-2.webp" alt="Godrej forklift operating inside warehouse"></figure><div class="mag-copy"><strong>3–5 T</strong><h3>Forklifts</h3><p>Versatile forklifts designed to manage palletized goods and streamline loading and unloading at docks or storage areas with high maneuverability.</p></div></article>
+    <article class="mag-row"><figure><img loading="lazy" src="/assets/gallery/mat-1.webp" alt="Overhead EOT crane inside Swetal warehouse"></figure><div class="mag-copy"><strong>5–45 tonnes</strong><h3>EOT Cranes</h3><p>High-capacity EOT cranes for efficient overhead lifting. Ideal for handling heavy containers and industrial goods across expansive warehouse spans.</p></div></article>
+    <article class="mag-row rev"><figure><img loading="lazy" src="/assets/gallery/mat-2.webp" alt="Godrej forklift operating inside warehouse"></figure><div class="mag-copy"><strong>3–5 tonnes</strong><h3>Forklifts</h3><p>Versatile forklifts designed to manage palletized goods and streamline loading and unloading at docks or storage areas with high maneuverability.</p></div></article>
     <article class="mag-row"><figure><img loading="lazy" src="/assets/gallery/mat-3.webp" alt="Automated high-bay stacker crane aisle"></figure><div class="mag-copy"><strong>HIGH-BAY</strong><h3>Stacker Cranes</h3><p>Fully automated stacker cranes for high-bay warehousing systems. Enhances storage density and operational speed in vertical racking systems.</p></div></article>
     <article class="mag-row rev"><figure><img loading="lazy" src="/assets/gallery/wh-3.webp" alt="Narrow aisle racking for reach truck operations"></figure><div class="mag-copy"><strong>VERTICAL</strong><h3>Reach Trucks</h3><p>Designed for high stacking in narrow aisles. Reach trucks offer extended lift height and reach capabilities, optimizing vertical warehouse storage.</p></div></article>
     <article class="mag-row"><figure><img loading="lazy" src="/assets/gallery/mat-4.webp" alt="Heavy steel coils and dock loading bay"></figure><div class="mag-copy"><strong>DOCK BAY</strong><h3>Dock Levelers</h3><p>Heavy-duty dock levelers provide a bridge between loading docks and trucks, ensuring safe and level loading operations across varying truck heights.</p></div></article>
@@ -471,7 +774,7 @@ for i,(slug,title,desc) in enumerate(data['meta']):
    </div>
    <div class="mono-head"><small>Facility specifications</small><h2>Seven integrated cold-chain modules</h2></div>
    <div class="thumb-index">
-    <div class="ti-row"><span class="ed-idx">01</span><div class="ti-copy"><h3>Storage capacity</h3><p>5,200 MT capacity across 6 advanced chambers with automated temperature control ranging from 0°C to 12°C.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-1.webp" alt="Cold storage chambers holding grains and spices"></figure></div>
+    <div class="ti-row"><span class="ed-idx">01</span><div class="ti-copy"><h3>Storage capacity</h3><p>5,200 tonnes capacity across 6 advanced chambers with automated temperature control ranging from 0°C to 12°C.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-1.webp" alt="Cold storage chambers holding grains and spices"></figure></div>
     <div class="ti-row"><span class="ed-idx">02</span><div class="ti-copy"><h3>Automated conveyor system</h3><p>Conveyor-based loading and unloading enhances efficiency and reduces manual handling time.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-2.webp" alt="Automated conveyor and cold racking aisle"></figure></div>
     <div class="ti-row"><span class="ed-idx">03</span><div class="ti-copy"><h3>Fully automated technology</h3><p>Latest cooling and electrical automation ensures precise temperature control and reduced spoilage risk.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-3.webp" alt="Cooling and electrical automation unit"></figure></div>
     <div class="ti-row"><span class="ed-idx">04</span><div class="ti-copy"><h3>Dry warehouse</h3><p>50,000 sq. ft. ventilated dry warehouse for supplementary storage and packaging needs.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-4.webp" alt="Dry warehouse ventilated bulk storage"></figure></div>
@@ -515,7 +818,7 @@ for i,(slug,title,desc) in enumerate(data['meta']):
    <div class="mono-head first"><small>Integrated steel yard</small><h2>Rail to road in one yard</h2></div>
    <ol class="seq-rail">
     <li><span>01</span><strong>Private rail siding</strong><p>Direct rake handling with no third party in between.</p><a href="/private-railway">Siding {arrow_svg}</a></li>
-    <li><span>02</span><strong>Overhead cranes</strong><p>EOT cranes (5–45 T) &amp; truck-mounted cranes (8–70 T).</p><a href="/material">Equipment {arrow_svg}</a></li>
+    <li><span>02</span><strong>Overhead cranes</strong><p>EOT cranes (5–45 tonnes) &amp; truck-mounted cranes (8–70 tonnes).</p><a href="/material">Equipment {arrow_svg}</a></li>
     <li><span>03</span><strong>Weighing &amp; yard</strong><p>Six electronic weighbridges (60–100 MT) on site.</p><a href="/warehouse">Warehousing {arrow_svg}</a></li>
     <li><span>04</span><strong>Road delivery</strong><p>Onward dispatch to plants &amp; buyers by our fleet.</p><a href="/transportation">Fleet {arrow_svg}</a></li>
    </ol>
@@ -543,9 +846,9 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   section+=render_gallery(i)
   section+='<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
  extra_bottom=(partners_html+reviews_home) if i==0 else ''
- cta=f'<aside class="cta-band"><div><small>Dispatch &amp; enquiries</small><h2>Plan your shipment</h2><p><a href="https://www.google.com/maps/search/?api=1&amp;query=Swetal+Logistic+Mahalgaon+Nagpur" target="_blank" rel="noopener noreferrer">16 Km Stone, NH-53, Bhandara Road, Nagpur</a> &nbsp;·&nbsp; <a href="tel:+919822202660">+91 98222 02660</a></p></div><a class="btn" href="/contacts">Talk to our team {arrow_svg}</a></aside>' if i!=17 else ''
+ cta=f'<aside class="cta-band"><div><small>Dispatch &amp; enquiries</small><h2>Plan your shipment</h2><p><a href="https://www.google.com/maps/search/?api=1&amp;query=Swetal+Logistic+Mahalgaon+Nagpur" target="_blank" rel="noopener noreferrer">16 Km Stone, NH-53, Bhandara Road, Nagpur</a><span class="sep" aria-hidden="true">·</span><a class="nowrap" href="tel:+919822202660">+91 98222 02660</a></p></div><a class="btn" href="/contacts">Talk to our team {arrow_svg}</a></aside>' if i!=17 else ''
  preload='<link rel="preload" as="image" href="/assets/mukund-group-logo.png" fetchpriority="high"><link rel="preload" as="image" href="/assets/road.webp" fetchpriority="high">' if i==0 else ''
- write(paths[i],title,desc,body+'<section id="services">'+section+'</section>'+extra_bottom+cta,preload)
+ write(paths[i],title,desc,body+'<section id="services">'+section+'</section>'+extra_bottom+cta,preload,current=i)
 not_found='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page not found | Swetal Logistics</title></head><body><h1>Page not found</h1><a href="/home">Return to Swetal Logistics</a></body></html>'
 if base_path:
  not_found=not_found.replace('href="/','href="'+base_path+'/')
