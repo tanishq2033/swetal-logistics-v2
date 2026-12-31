@@ -208,7 +208,7 @@ if (fleetRunway && fleetStage) {
       const wheel = p * 2880;
       const streakX = (0.5 - p) * 180;
       const roadX = -((p * 3200) % 104);
-      const coilX = (localP - 0.5) * 6;
+      const coilX = (localP - 0.5) * 2.4;
       const beam = 0.48 + 0.46 * Math.sin(p * Math.PI * 0.9 + 0.2);
       const tail = Math.min(1, 0.26 + 0.62 * Math.max(enter, exit) + 0.22 * Math.abs(Math.sin(localP * Math.PI)));
 
@@ -223,7 +223,7 @@ if (fleetRunway && fleetStage) {
       const tOp = tail.toFixed(3);
       for (let i = 0; i < headBeams.length; i++) headBeams[i].style.opacity = bOp;
       for (let i = 0; i < tailGlows.length; i++) tailGlows[i].style.opacity = tOp;
-      const coilTf = `translate3d(${coilX.toFixed(2)}%, 0, 0) scale(1.18)`;
+      const coilTf = `translate3d(${coilX.toFixed(2)}%, 0, 0) scale(1.06)`;
       for (let i = 0; i < coilImgs.length; i++) {
         if (Number(coilImgs[i].dataset.s) === idx) coilImgs[i].style.transform = coilTf;
       }
