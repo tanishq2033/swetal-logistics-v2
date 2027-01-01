@@ -40,8 +40,8 @@ service_blurbs={
  11:('COLD CHAIN','Temperature and humidity controlled storage for grains & spices.'),
  12:('END-TO-END','Inbound transport, warehousing, procurement & reporting.'),
  18:('CONTRACT','3PL consolidation and regional dispatch across central India.'),
- 19:('STEEL','Dedicated stockyard serving Tata Steel, SAIL and JSW.'),
- 20:('C&F / CFA','Stock holding and distributor dispatch across Vidarbha.'),
+ 19:('STEEL','Dedicated stockyard serving Tata Steel, JSPL and JSW.'),
+ 20:('C&F / CFA','Stock holding and distributor dispatch across India.'),
  1:('GROUP','Three decades of Mukund Group industrial logistics.'),
  13:('FACILITY','1.5M sq ft park with six 60–100 MT weighbridges.'),
  5:('LOCATION','NH-44, NH-53 & NH-47 — 24–30 hrs from India’s metros.')
@@ -217,7 +217,7 @@ details={
  ('Tata Steel recognition','Recognised by Tata Steel in 2016 and awarded the Best Vendor Service Award for 2017–18. Over 5,000 steel rakes handled.'),
 ],
 20:[
- ('Regional distribution','Hold inventory in Nagpur, process orders accurately and dispatch stock to distributors across Vidarbha and central India.'),
+ ('Regional distribution','Hold inventory in Nagpur, process orders accurately and dispatch stock to distributors across India.'),
 ],
 }
 films={
@@ -294,8 +294,8 @@ fleet_services=[
  (11,'COLD CHAIN','5,200 TONNES','6 chambers at 0°C–12°C for grains, spices & dry fruits.'),
  (12,'END-TO-END','WMS + GPS','Inbound transport, warehousing, procurement & analytics.'),
  (18,'CONTRACT','60K+ SKUs','3PL consolidation & dispatch across central India.'),
- (19,'STEEL','5K+ RAKES','Dedicated stockyard serving Tata Steel, SAIL & JSW.'),
- (20,'C&F / CFA','VIDARBHA','Stock holding & distributor dispatch across central India.'),
+ (19,'STEEL','5K+ RAKES','Dedicated stockyard serving Tata Steel, JSPL & JSW.'),
+ (20,'C&F / CFA','PAN-INDIA','Stock holding & distributor dispatch across India.'),
 ]
 fleet_json=json.dumps([
  {'idx':f'{k+1:02d}','name':names[i],'tag':tag,'stat':stat,'blurb':blurb,'href':paths[i],'img':f'/assets/{images[i]}.webp'}
@@ -700,7 +700,7 @@ for i,(slug,title,desc) in enumerate(data['meta']):
    14:[('600 KW','On-site solar plant'),('Rail Shift','Lower road emissions'),('LED / EV','Green logistics drive'),('ESG','Plantation & safety')],
    18:[('1.5M sq ft','3PL warehouse space'),('60,000+','SKUs managed'),('400-bin','Stacker crane'),('24–30 hrs','Metro reach'),('ISO','9001 · 14001 · 45001')],
    19:[('5,000+','Steel rakes handled'),('35 lakh','Tonnes SAIL & Tata'),('77 lakh','Tonnes C&F handled'),('5–45','Tonnes · EOT cranes'),('6','Weighbridges')],
-   20:[('Vidarbha','Core distribution zone'),('Central India','Next-day reach'),('C&F / CFA','Full stock handling'),('ISO','Quality processes')],
+   20:[('India','Pan-India distribution'),('Central India','Strategic Nagpur hub'),('C&F / CFA','Full stock handling'),('ISO','Quality processes')],
   }
   custom_pages={
    8:f'''
@@ -777,10 +777,10 @@ for i,(slug,title,desc) in enumerate(data['meta']):
     <div class="ti-row"><span class="ed-idx">01</span><div class="ti-copy"><h3>Storage capacity</h3><p>5,200 tonnes capacity across 6 advanced chambers with automated temperature control ranging from 0°C to 12°C.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-1.webp" alt="Cold storage chambers holding grains and spices"></figure></div>
     <div class="ti-row"><span class="ed-idx">02</span><div class="ti-copy"><h3>Automated conveyor system</h3><p>Conveyor-based loading and unloading enhances efficiency and reduces manual handling time.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-2.webp" alt="Automated conveyor and cold racking aisle"></figure></div>
     <div class="ti-row"><span class="ed-idx">03</span><div class="ti-copy"><h3>Fully automated technology</h3><p>Latest cooling and electrical automation ensures precise temperature control and reduced spoilage risk.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-3.webp" alt="Cooling and electrical automation unit"></figure></div>
-    <div class="ti-row"><span class="ed-idx">04</span><div class="ti-copy"><h3>Dry warehouse</h3><p>50,000 sq. ft. ventilated dry warehouse for supplementary storage and packaging needs.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-4.webp" alt="Dry warehouse ventilated bulk storage"></figure></div>
+    <div class="ti-row"><span class="ed-idx">04</span><div class="ti-copy"><h3>Dry warehouse</h3><p>50,000 sq. ft. ventilated dry warehouse for supplementary storage and packaging needs.</p></div><figure><img loading="lazy" src="/assets/gallery/wh-5.webp" alt="Covered dry warehouse building at Swetal Logistics park"></figure></div>
     <div class="ti-row"><span class="ed-idx">05</span><div class="ti-copy"><h3>Packhouse services</h3><p>On-site packhouse facilities for sorting, grading, packaging, and dispatch of products.</p></div><figure><img loading="lazy" src="/assets/gallery/wh-4.webp" alt="On-site packhouse sorting and dispatch bay"></figure></div>
-    <div class="ti-row"><span class="ed-idx">06</span><div class="ti-copy"><h3>Refrigerated transportation</h3><p>Dedicated fleet of reefer vans supports cold chain logistics, ensuring freshness during transit.</p></div><figure><img loading="lazy" src="/assets/gallery/trans-2.webp" alt="Refrigerated and highway transport fleet"></figure></div>
-    <div class="ti-row"><span class="ed-idx">07</span><div class="ti-copy"><h3>Safety &amp; security</h3><p>24/7 CCTV monitoring, fire safety systems, and controlled access protect stored inventory around the clock.</p></div><figure><img loading="lazy" src="/assets/gallery/wh-6.webp" alt="Secured Swetal Logistics park perimeter"></figure></div>
+    <div class="ti-row"><span class="ed-idx">06</span><div class="ti-copy"><h3>Refrigerated transportation</h3><p>Dedicated fleet of reefer vans supports cold chain logistics, ensuring freshness during transit.</p></div><figure><img loading="lazy" src="/assets/truck-ai.webp" alt="White enclosed transport truck for refrigerated logistics"></figure></div>
+    <div class="ti-row"><span class="ed-idx">07</span><div class="ti-copy"><h3>Safety &amp; security</h3><p>100% fire department compliance, 24/7 CCTV monitoring, and controlled access protect stored inventory around the clock.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-4.webp" alt="Forklift and team safely loading boxed cargo into a container"></figure></div>
    </div>''',
    12:f'''
    <div class="mono-head first"><small>Four-pillar execution</small><h2>Planning, storage, sourcing &amp; visibility</h2></div>
