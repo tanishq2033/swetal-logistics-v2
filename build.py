@@ -139,7 +139,7 @@ details={
 ],
 2:[
  ('Late Shri Mukund Bhai Ved','“A true legacy is not built in years, but in values that live on through generations.” Founder of the Mukund Group and Swetal Logistics, he built a respected family enterprise in Nagpur guided by integrity, fairness and hard work.'),
- ('Next generation leadership','His legacy continues through Shailesh Ved (Managing Director), Paresh Ved (Managing Director) and Dharmesh Ved (Managing Director), alongside the third generation — Sukesh Ved, Vrajesh Ved and Krupesh Ved — expanding into new sectors with modern innovation.'),
+ ('Next generation leadership','His legacy continues through Shailesh Ved (Managing Director), Dharmesh Ved (Managing Director) and Paresh Ved (Managing Director), alongside the third generation — Sukesh Ved, Krupesh Ved and Mitesh Ved — expanding into new sectors with modern innovation.'),
  ('From steel trading to distribution','Began with iron and steel trading, evolved into a reputed manufacturer of structural and reinforcement steel (BIS, DGSD and PGCL certified), forged a strategic alliance as Consignment Agent for Tata Steel, and developed an ultra-modern hub stockyard serving western and southern India.'),
  ('Community work','Having experienced hardship as a child, he supported eye hospitals, temples, schools, old-age homes and a shelter for cows — believing that business is about making lives better, not just profits.'),
 ],
@@ -556,7 +556,7 @@ for i,(slug,title,desc) in enumerate(data['meta']):
     <div class="ed-callout">
      <small>Continuing the legacy</small>
      <h3>Next generation leadership</h3>
-     <p>His legacy continues through Shailesh Ved (Managing Director), Paresh Ved (Managing Director) and Dharmesh Ved (Managing Director), alongside the third generation — Sukesh Ved, Vrajesh Ved and Krupesh Ved — expanding into new sectors with modern innovation.</p>
+     <p>His legacy continues through Shailesh Ved (Managing Director), Dharmesh Ved (Managing Director) and Paresh Ved (Managing Director), alongside the third generation — Sukesh Ved, Krupesh Ved and Mitesh Ved — expanding into new sectors with modern innovation.</p>
     </div>
    </div>
   </div>
